@@ -55,6 +55,10 @@
   .chip.on{background:var(--rest);border-color:#fca5a5;color:var(--rest-ink)}
   .count-badge{font-size:12px;color:var(--muted);font-weight:700;padding:3px 9px;border-radius:999px;background:#f1f5f9;font-variant-numeric:tabular-nums}
   .count-badge.ok{background:#dcfce7;color:#15803d}
+  .reco-chip{font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;background:#f1f5f9;color:#475569;white-space:nowrap}
+  .reco-chip.under{background:#fef3c7;color:#b45309}
+  .reco-chip.ok{background:#dcfce7;color:#15803d}
+  .reco-chip.over{background:#e0e7ff;color:#3730a3}
 
   .emp-add{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
   .emp-add .field{flex-direction:column;align-items:flex-start;gap:5px}
@@ -73,6 +77,8 @@
   .emp-card:hover{border-color:#cbd5e1;box-shadow:0 4px 14px rgba(16,24,40,.06)}
   .emp-card-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
   .emp-card-head .idbox{font-weight:800;font-size:16px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+  .emp-card-head .name-input{font-size:12px;font-weight:700;color:#475569;border:1px solid var(--line);border-radius:8px;padding:5px 8px;width:96px;outline:none;background:#fff}
+  .emp-card-head .name-input:focus{border-color:var(--brand)}
   .emp-card-head .hint{font-size:11px;color:var(--muted);font-weight:600}
   .emp-card-head .head-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .emp-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(180px,auto);gap:16px 26px;align-items:start}
@@ -88,12 +94,14 @@
   .date-chip{width:34px;height:38px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:12px;font-weight:700;color:#475569;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;transition:.1s;padding:0}
   .date-chip .dw{font-size:8px;color:#94a3b8;font-weight:700;margin-top:1px}
   .date-chip:hover{border-color:#94a3b8}
-  .date-chip.base{background:var(--rest);border-color:#fca5a5;color:var(--rest-ink);cursor:not-allowed}
+  .date-chip.base{background:var(--rest);border-color:#fca5a5;color:var(--rest-ink);cursor:pointer}
   .date-chip.base .dw{color:#ef4444}
   .date-chip.extra{background:var(--rest);border-color:#fca5a5;color:var(--rest-ink)}
   .date-chip.extra .dw{color:#ef4444}
   .date-chip.fixed{background:var(--rest);border-color:#fca5a5;color:var(--rest-ink);cursor:not-allowed;background-image:repeating-linear-gradient(45deg,rgba(185,28,28,.07),rgba(185,28,28,.07) 4px,transparent 4px,transparent 8px)}
   .date-chip.fixed .dw{color:#ef4444}
+  .date-chip.excluded{background:#dbeafe;border-color:#93c5fd;color:#1d4ed8;cursor:pointer;background-image:none}
+  .date-chip.excluded .dw{color:#1d4ed8}
 
   .empty{border:1.5px dashed var(--line);border-radius:12px;padding:26px 16px;text-align:center;color:var(--muted);font-size:13px;background:#fafbfe}
 
@@ -103,6 +111,7 @@
   #grid thead th{background:#f8fafc;color:#475569;font-weight:700;position:sticky;top:0;z-index:2;font-size:12px}
   #grid th.id-col,#grid td.id-col{position:sticky;left:0;text-align:left;padding:9px 12px;font-weight:700;background:#fff;z-index:1;white-space:nowrap;min-width:118px;font-variant-numeric:tabular-nums}
   #grid thead th.id-col{z-index:3;background:#eef2f7}
+  #grid td.id-col .cell-name{font-size:10px;color:var(--muted);font-weight:600;margin-top:1px}
   #grid th.day{min-width:34px;padding:6px 2px;text-align:center;font-size:12px;line-height:1.15}
   #grid th.day .wd{display:block;font-size:10px;color:#94a3b8;font-weight:700;margin-top:1px}
   #grid th.day.sun .wd{color:#ef4444}
@@ -158,8 +167,15 @@
       <span class="count-badge" id="fixedDateCount">0 日</span>
     </div>
     <div class="dates" id="fixedDateChips"></div>
+    <div class="note" style="margin-top:8px">毎週の休みに加えて、特定の日を全員の休みにできます（例：祝日）。日付ごとの出勤振替（青）は各従業員の欄で設定します。</div>
 
-    <div class="note">ここで選んだ曜日・日付は、どの従業員も「休」になります（個別設定とは別に全員へ適用）。</div>
+    <div class="setting-label" style="margin-top:18px">その月の休みの推奨日数（目安）</div>
+    <label class="field">推奨日数
+      <input id="recommendedRest" type="number" min="0" max="31" step="1" placeholder="例: 8" style="width:90px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px;outline:none">
+      日
+    </label>
+
+    <div class="note">毎週の休み・特定日の休みは全従業員に適用されます。日付ごとの出勤振替（青）は各従業員の欄で設定できます。推奨日数は目安で、多い／少なくてもエラーにせず、CSVにも出力しません。</div>
     <div style="margin-top:12px">
       <button class="btn danger small" id="clearFixed">共通休みをクリア</button>
     </div>
@@ -171,9 +187,12 @@
       <span class="hint">IDを自由入力、またはサンプルからクイック追加</span>
     </h2>
     <div class="emp-add">
-      <label class="field">従業員ID
-        <input id="empIdInput" type="text" list="sampleIds" placeholder="例: 0100971（自由入力可）" autocomplete="off">
+      <label class="field">従業員ID（必須）
+        <input id="empIdInput" type="text" list="sampleIds" placeholder="例: 0100971" autocomplete="off">
         <datalist id="sampleIds"></datalist>
+      </label>
+      <label class="field">名前の頭字（カタカナ・任意）
+        <input id="empNameInput" type="text" placeholder="例: ツ＿ア" autocomplete="off">
       </label>
       <button class="btn primary" id="addEmp">＋ 従業員を追加</button>
       <div class="spacer"></div>
@@ -225,26 +244,38 @@
 (function(){
   "use strict";
 
-  /* サンプルCSV（シフトテスト.csv）から抽出した従業員ID（候補・初期表示に使用） */
-  var SAMPLE_IDS = ["0100971","0602230","0600157","0602509","0600100","0600119","0131886","0132823"];
+  /* 従業員リスト（新規 Microsoft Excel ワークシート.csv から抽出。ID＋カタカナ頭字） */
+  var SAMPLE_EMPLOYEES = [
+    {id:"0600119", name:"ツ＿ア"},
+    {id:"0131886", name:"ナ＿ユ"},
+    {id:"0600157", name:"ナ＿カ"},
+    {id:"0602509", name:"ナ＿ヒ"},
+    {id:"0600100", name:"タ＿ワ"},
+    {id:"0100971", name:"チ＿ム"},
+    {id:"0602230", name:"ス＿マ"},
+    {id:"0602659", name:"ク＿カ"}
+  ];
+  var SAMPLE_IDS = SAMPLE_EMPLOYEES.map(function(e){ return e.id; });
   var WD_LABEL = {0:"日",1:"月",2:"火",3:"水",4:"木",5:"金",6:"土"};
   var WEEK = [
     {i:1,label:"月"},{i:2,label:"火"},{i:3,label:"水"},
     {i:4,label:"木"},{i:5,label:"金"},{i:6,label:"土"},{i:0,label:"日"}
   ];
 
-  function makeEmployee(id){
-    // 最初は休み未設定（空）
-    return { id:id, baseRest:new Set(), baseShift:"S", extraRest:new Set() };
+  function makeEmployee(id, name){
+    // 最初は休み未設定（空）。名前の頭字（カタカナ）は任意。
+    return { id:id, name:(name || "").trim(), baseRest:new Set(), baseShift:"S", extraRest:new Set(), excluded:new Set() };
   }
 
   var now = new Date();
+  var initial = new Date(now.getFullYear(), now.getMonth() + 1, 1); // 基本は翌月のシフトを作成
   var state = {
-    year: now.getFullYear(),
-    month: now.getMonth() + 1,
+    year: initial.getFullYear(),
+    month: initial.getMonth() + 1,
     fixedWeekly: new Set(),   // 全員共通：毎週の固定休み（曜日 0-6）
     fixedDates: new Set(),    // 全員共通：特定日の固定休み（日 1-31）
-    employees: SAMPLE_IDS.map(function(id){ return makeEmployee(id); })  // 最初から全員表示
+    recommendedRest: null,    // 全員共通：その月の休みの推奨日数（目安）
+    employees: SAMPLE_EMPLOYEES.map(function(e){ return makeEmployee(e.id, e.name); })  // 最初から全員表示
   };
 
   function $(s){ return document.querySelector(s); }
@@ -260,7 +291,16 @@
     return state.fixedWeekly.has(weekdayOf(day)) || state.fixedDates.has(day);
   }
   function isRest(emp, day){
-    return isFixedRest(day) || emp.baseRest.has(weekdayOf(day)) || emp.extraRest.has(day);
+    var wd = weekdayOf(day);
+    if (isFixedRest(day)) return true;                              // 全員共通の休み
+    if (emp.extraRest.has(day)) return true;                        // 本人の追加休み
+    if (emp.baseRest.has(wd) && !emp.excluded.has(day)) return true; // 本人の基本休み（出勤変更日は除く）
+    return false;
+  }
+  function restDaysInMonth(emp){
+    var n = daysInMonth(), c = 0;
+    for (var d = 1; d <= n; d++){ if (isRest(emp, d)) c++; }
+    return c;
   }
   function cellValue(emp, day){
     if (isRest(emp, day)) return { t:"休", cls:"rest" };
@@ -305,10 +345,19 @@
     var html = "";
     for (var d = 1; d <= n; d++){
       var wd = weekdayOf(d);
-      var auto = state.fixedWeekly.has(wd);
-      var on = state.fixedDates.has(d);
-      var cls = "date-chip" + (auto ? " fixed" : (on ? " extra" : ""));
-      var title = auto ? "毎週の固定休みに含まれる日" : (on ? "特定日の固定休み（クリックで解除）" : "クリックで特定日の固定休み");
+      var covered = state.fixedWeekly.has(wd);
+      var added = state.fixedDates.has(d);
+      var cls, title;
+      if (covered){
+        cls = "date-chip fixed";
+        title = "毎週の固定休み";
+      } else if (added){
+        cls = "date-chip extra";
+        title = "特定日の固定休み（クリックで解除）";
+      } else {
+        cls = "date-chip";
+        title = "クリックで特定日の固定休み";
+      }
       html += '<button class="'+cls+'" data-role="fd" data-day="'+d+'" title="'+title+'">' +
         d + '<span class="dw">'+WD_LABEL[wd]+'</span></button>';
     }
@@ -338,19 +387,19 @@
   }
 
   function renderAddArea(){
-    $("#sampleIds").innerHTML = SAMPLE_IDS.map(function(id){ return '<option value="'+id+'"></option>'; }).join("");
+    $("#sampleIds").innerHTML = SAMPLE_EMPLOYEES.map(function(s){ return '<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>'; }).join("");
     $("#displayCount").textContent = state.employees.length + " 名表示中";
 
     var used = {};
     state.employees.forEach(function(e){ used[e.id] = true; });
-    var remaining = SAMPLE_IDS.filter(function(id){ return !used[id]; });
+    var remaining = SAMPLE_EMPLOYEES.filter(function(s){ return !used[s.id]; });
     var q = $("#quickAdd");
     if (remaining.length){
-      q.innerHTML = '<span class="lead">サンプルから追加：</span>' + remaining.map(function(id){
-        return '<button class="add-pill" data-role="quickadd" data-id="'+esc(id)+'">＋ '+esc(id)+'</button>';
+      q.innerHTML = '<span class="lead">サンプルから追加：</span>' + remaining.map(function(s){
+        return '<button class="add-pill" data-role="quickadd" data-id="'+esc(s.id)+'" data-name="'+esc(s.name)+'">＋ '+esc(s.id)+' '+esc(s.name)+'</button>';
       }).join("");
     } else {
-      q.innerHTML = '<span class="lead">サンプルの8名はすべて表示中です。上の欄にIDを自由入力して追加できます。</span>';
+      q.innerHTML = '<span class="lead">サンプルの'+SAMPLE_EMPLOYEES.length+'名はすべて表示中です。上の欄にIDを自由入力して追加できます。</span>';
     }
     updateExportStatus();
   }
@@ -372,9 +421,14 @@
         var wd = weekdayOf(d);
         var gfixed = isFixedRest(d);
         var base = emp.baseRest.has(wd);
+        var excluded = base && emp.excluded.has(d);
         var extra = emp.extraRest.has(d);
-        var cls = "date-chip" + (gfixed ? " fixed" : (base ? " base" : (extra ? " extra" : "")));
-        var title = gfixed ? "全員共通の固定休み" : (base ? "基本の休み" : (extra ? "追加の休み（クリックで解除）" : "クリックで追加の休み"));
+        var cls, title;
+        if (gfixed){ cls = "date-chip fixed"; title = "全員共通の固定休み"; }
+        else if (extra){ cls = "date-chip extra"; title = "追加の休み（クリックで解除）"; }
+        else if (excluded){ cls = "date-chip excluded"; title = "この日は出勤に変更（クリックで基本休みに戻す）"; }
+        else if (base){ cls = "date-chip base"; title = "基本の休み（クリックでこの日だけ出勤に変更）"; }
+        else { cls = "date-chip"; title = "クリックで追加の休み"; }
         dateChips += '<button class="'+cls+'" data-role="date" data-id="'+esc(emp.id)+'" data-day="'+d+'" title="'+title+'">' +
           d + '<span class="dw">'+WD_LABEL[wd]+'</span></button>';
       }
@@ -383,10 +437,25 @@
       var inRange = restCount >= 2 && restCount <= 3;
       var restBadge = '<span class="count-badge' + (inRange ? ' ok' : '') + '">' + restCount + ' / 2〜3</span>';
 
+      var rec = state.recommendedRest;
+      var totalRest = restDaysInMonth(emp);
+      var recoText, recoCls = "";
+      if (rec === null || rec === "" || isNaN(rec)){
+        recoText = "休み " + totalRest + " 日";
+      } else {
+        var diff = rec - totalRest;
+        if (diff > 0){ recoText = "休み " + totalRest + " 日 / 推奨 " + rec + " 日・あと " + diff + " 日"; recoCls = "under"; }
+        else if (diff === 0){ recoText = "休み " + totalRest + " 日 / 推奨 " + rec + " 日・推奨どおり"; recoCls = "ok"; }
+        else { recoText = "休み " + totalRest + " 日 / 推奨 " + rec + " 日・+" + (-diff) + " 日超過"; recoCls = "over"; }
+      }
+      var recoChip = '<span class="reco-chip' + (recoCls ? ' ' + recoCls : '') + '">' + recoText + '</span>';
+
       return '<div class="emp-card">' +
         '<div class="emp-card-head">' +
           '<span class="idbox">' + esc(emp.id) + '</span>' +
+          '<input class="name-input" type="text" value="' + esc(emp.name || "") + '" placeholder="名前（任意）" title="名前の頭字（カタカナ・任意）" data-role="name" data-id="'+esc(emp.id)+'">' +
           '<span class="hint">基本シフト：' + emp.baseShift + '</span>' +
+          recoChip +
           '<div class="head-actions">' +
             '<button class="btn small" data-role="reset" data-id="'+esc(emp.id)+'" title="この従業員のみ初期化">入力のリセット</button>' +
             '<button class="btn danger small" data-role="del" data-id="'+esc(emp.id)+'" title="この従業員IDを削除">IDを削除</button>' +
@@ -406,7 +475,7 @@
             '</div>' +
           '</div>' +
           '<div class="dates-setting">' +
-            '<div class="setting-label">追加の休み（日付をクリックで追加／解除）</div>' +
+            '<div class="setting-label">日付ごとの調整（赤＝基本休みをクリックでその日だけ出勤／空き日クリックで追加休み）</div>' +
             '<div class="dates">' + dateChips + '</div>' +
           '</div>' +
         '</div>' +
@@ -437,7 +506,7 @@
 
     var body = '<tbody>';
     state.employees.forEach(function(emp){
-      body += '<tr><td class="id-col">' + esc(emp.id) + '</td>';
+      body += '<tr><td class="id-col">' + esc(emp.id) + (emp.name ? '<div class="cell-name">' + esc(emp.name) + '</div>' : '') + '</td>';
       for (var d = 1; d <= n; d++){
         var v = cellValue(emp, d);
         body += '<td class="cell ' + v.cls + '">' + v.t + '</td>';
@@ -449,22 +518,24 @@
   }
 
   /* ---- 追加 / 削除 / 操作 ---- */
-  function addById(rawId){
+  function addById(rawId, rawName){
     var id = String(rawId).trim();
+    var name = String(rawName || "").trim();
     if (!id){ toast("従業員IDを入力してください"); return false; }
     if (byId(id)){ toast("そのIDはすでに追加済みです"); return false; }
-    state.employees.push(makeEmployee(id));
+    state.employees.push(makeEmployee(id, name));
     renderAddArea();
     renderEmployees();
     renderGrid();
-    toast(id + " を追加しました");
+    toast(id + (name ? " " + name : "") + " を追加しました");
     return true;
   }
 
   function addEmployee(){
-    var input = $("#empIdInput");
-    if (addById(input.value)){ input.value = ""; }
-    input.focus();
+    var idInput = $("#empIdInput");
+    var nameInput = $("#empNameInput");
+    if (addById(idInput.value, nameInput.value)){ idInput.value = ""; nameInput.value = ""; }
+    idInput.focus();
   }
 
   function deleteEmployee(id){
@@ -479,6 +550,7 @@
     emp.baseRest = new Set();
     emp.baseShift = "S";
     emp.extraRest = new Set();
+    emp.excluded = new Set();
     renderEmployees();
     renderGrid();
     toast(id + " の入力をリセットしました");
@@ -491,6 +563,7 @@
       emp.baseRest = new Set();
       emp.baseShift = "S";
       emp.extraRest = new Set();
+      emp.excluded = new Set();
     });
     renderEmployees();
     renderGrid();
@@ -506,6 +579,9 @@
       if (emp.baseRest.size >= 3){ toast("基本の休みは最大3日です"); return; }
       emp.baseRest.add(wd);
     }
+    var keep = new Set();
+    emp.excluded.forEach(function(d){ if (emp.baseRest.has(weekdayOf(d))) keep.add(d); });
+    emp.excluded = keep;
     renderEmployees();
     renderGrid();
   }
@@ -519,9 +595,17 @@
 
   function toggleExtra(id, day){
     var emp = byId(id); if (!emp) return;
-    if (isFixedRest(day) || emp.baseRest.has(weekdayOf(day))){ return; } // すでに休みの日は操作不可
-    if (emp.extraRest.has(day)) emp.extraRest.delete(day);
-    else emp.extraRest.add(day);
+    var wd = weekdayOf(day);
+    if (isFixedRest(day)){ return; } // 全員共通の休みは操作不可
+    if (emp.baseRest.has(wd)){
+      // 基本休みの日：追加休み → 出勤変更 → 基本休み の順で切り替え
+      if (emp.extraRest.has(day)) emp.extraRest.delete(day);
+      else if (emp.excluded.has(day)) emp.excluded.delete(day);
+      else emp.excluded.add(day);
+    } else {
+      if (emp.extraRest.has(day)) emp.extraRest.delete(day);
+      else emp.extraRest.add(day);
+    }
     renderEmployees();
     renderGrid();
   }
@@ -569,6 +653,12 @@
       renderGrid();
     });
 
+    $("#recommendedRest").addEventListener("input", function(e){
+      var v = e.target.value.trim();
+      state.recommendedRest = (v === "") ? null : parseInt(v, 10);
+      renderEmployees();
+    });
+
     $("#fixedWeekChips").addEventListener("click", function(e){
       var b = e.target.closest("button[data-wd]"); if (!b) return;
       var wd = parseInt(b.dataset.wd, 10);
@@ -580,7 +670,7 @@
     $("#fixedDateChips").addEventListener("click", function(e){
       var b = e.target.closest("button[data-day]"); if (!b) return;
       var day = parseInt(b.dataset.day, 10);
-      if (state.fixedWeekly.has(weekdayOf(day))){ return; } // 曜日固定に含まれる日は変更不可
+      if (state.fixedWeekly.has(weekdayOf(day))){ return; } // 毎週の固定休みの日は変更不可
       if (state.fixedDates.has(day)) state.fixedDates.delete(day);
       else state.fixedDates.add(day);
       renderFixedPanel(); renderEmployees(); renderGrid();
@@ -597,10 +687,19 @@
     $("#empIdInput").addEventListener("keydown", function(e){
       if (e.key === "Enter"){ e.preventDefault(); addEmployee(); }
     });
+    $("#empNameInput").addEventListener("keydown", function(e){
+      if (e.key === "Enter"){ e.preventDefault(); addEmployee(); }
+    });
+    $("#empIdInput").addEventListener("input", function(){
+      var v = this.value.trim();
+      var found = SAMPLE_EMPLOYEES.filter(function(s){ return s.id === v; })[0];
+      var nameInput = $("#empNameInput");
+      if (found && nameInput.value.trim() === ""){ nameInput.value = found.name; }
+    });
     $("#quickAdd").addEventListener("click", function(e){
       var b = e.target.closest("button[data-role='quickadd']");
       if (!b) return;
-      addById(b.dataset.id);
+      addById(b.dataset.id, b.dataset.name);
     });
 
     $("#empList").addEventListener("click", function(e){
@@ -614,12 +713,21 @@
       else if (btn.dataset.role === "date") toggleExtra(id, parseInt(btn.dataset.day, 10));
     });
 
+    $("#empList").addEventListener("input", function(e){
+      var inp = e.target.closest('input[data-role="name"]');
+      if (!inp) return;
+      var emp = byId(inp.dataset.id); if (!emp) return;
+      emp.name = inp.value;
+      renderGrid();
+    });
+
     $("#resetAll").addEventListener("click", resetAll);
     $("#download").addEventListener("click", downloadCSV);
   }
 
   /* ---- 初期化 ---- */
   buildSelects();
+  if (state.recommendedRest !== null) $("#recommendedRest").value = state.recommendedRest;
   renderFixedPanel();
   renderAddArea();
   renderEmployees();
